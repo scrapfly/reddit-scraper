@@ -1,56 +1,55 @@
-"""
-This example run script shows how to run the Reddit.com scraper defined in ./reddit.py
-It scrapes product data and saves it to ./results/
+"""Run one scraper function with named arguments supplied as JSON."""
 
-To run this script set the env variable $SCRAPFLY_KEY with your scrapfly API key:
-$ export $SCRAPFLY_KEY="your key from https://scrapfly.io/dashboard"
-"""
+import argparse
 import asyncio
 import json
-from pathlib import Path
-import reddit
+import os
+import sys
+from contextlib import redirect_stdout
+from datetime import date
+from decimal import Decimal
+from uuid import uuid4
 
-output = Path(__file__).parent / "results"
-output.mkdir(exist_ok=True)
+from preview import Example
 
 
-async def run():
-    # enable scrapfly cache
-    reddit.BASE_CONFIG["cache"] = False
-    reddit.BASE_CONFIG["debug"] = True
+class Scraper:
+    @staticmethod
+    def encode(value):
+        if isinstance(value, date):
+            return value.isoformat()
+        if isinstance(value, Decimal):
+            return str(value)
+        raise TypeError(f"Unsupported output type: {type(value).__name__}")
 
-    print("running Reddit scraper and saving results to ./results directory")
+    @staticmethod
+    async def run(name: str, inputs: dict):
+        import reddit as scraper
 
-    subreddit_data = await reddit.scrape_subreddit(
-        subreddit_id="wallstreetbets",
-        max_pages=3
-    )
-    with open(output.joinpath("subreddit.json"), "w", encoding="utf-8") as file:
-        json.dump(subreddit_data, file, indent=2, ensure_ascii=False)
-
-    post_data = await reddit.scrape_post(
-        url="https://www.reddit.com/r/wallstreetbets/comments/1c4vwlp/what_are_your_moves_tomorrow_april_16_2024/",
-        sort="top",
-    )
-    with open(output.joinpath("post.json"), "w", encoding="utf-8") as file:
-        json.dump(post_data, file, indent=2, ensure_ascii=False)
-
-    user_post_data = await reddit.scrape_user_posts(
-        username="Scrapfly",
-        sort="top",
-        max_pages=3
-    )
-    with open(output.joinpath("user_posts.json"), "w", encoding="utf-8") as file:
-        json.dump(user_post_data, file, indent=2, ensure_ascii=False)
-
-    user_comment_data = await reddit.scrape_user_comments(
-        username="Scrapfly",
-        sort="top",
-        max_pages=3
-    )
-    with open(output.joinpath("user_comments.json"), "w", encoding="utf-8") as file:
-        json.dump(user_comment_data, file, indent=2, ensure_ascii=False)
+        scraper.BASE_CONFIG.update(tags=["reddit-scraper"], correlation_id=f"example-{uuid4().hex}")
+        if name == "scrape_post":
+            return await scraper.scrape_post(**inputs)
+        if name == "scrape_subreddit":
+            return await scraper.scrape_subreddit(**inputs)
+        if name == "scrape_user_comments":
+            return await scraper.scrape_user_comments(**inputs)
+        if name == "scrape_user_posts":
+            return await scraper.scrape_user_posts(**inputs)
+        raise ValueError(f"Unknown function: {name}")
 
 
 if __name__ == "__main__":
-    asyncio.run(run())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("function", choices=Example.describe())
+    parser.add_argument("inputs", help="JSON object with the function's named arguments")
+    args = parser.parse_args()
+    try:
+        values = json.loads(args.inputs)
+        Example.validate(args.function, values)
+    except (TypeError, ValueError) as exc:
+        parser.error(str(exc))
+    if not os.getenv("SCRAPFLY_KEY"):
+        parser.error("Set SCRAPFLY_KEY in your environment")
+    with redirect_stdout(sys.stderr):
+        result = asyncio.run(Scraper.run(args.function, values))
+    print(json.dumps(result, default=Scraper.encode, indent=2, ensure_ascii=False))
