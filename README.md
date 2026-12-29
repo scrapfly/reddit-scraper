@@ -49,7 +49,7 @@ Each JSON Schema lists common fields. A page may omit some of them.
       "type": "object",
       "properties": {
         "id": {"type": "string"},
-        "description": {"type": "string"},
+        "description": {"type": ["string", "null"]},
         "members": {"type": "integer"},
         "rank": {"type": ["string", "null"]},
         "bookmarks": {
@@ -71,10 +71,10 @@ Each JSON Schema lists common fields. A page may omit some of them.
         "properties": {
           "authorProfile": {"type": "string"},
           "authorId": {"type": ["string", "null"]},
-          "title": {"type": "string"},
+          "title": {"type": ["string", "null"]},
           "link": {"type": "string"},
-          "publishingDate": {"type": "string"},
-          "postId": {"type": "string"},
+          "publishingDate": {"type": ["string", "null"]},
+          "postId": {"type": ["string", "null"]},
           "postLabel": {"type": ["string", "null"]},
           "postUpvotes": {"type": "integer"},
           "commentCount": {"type": "integer"},
@@ -97,18 +97,18 @@ Each JSON Schema lists common fields. A page may omit some of them.
     "info": {
       "type": "object",
       "properties": {
-        "authorId": {"type": "string"},
+        "authorId": {"type": ["string", "null"]},
         "author": {"type": "string"},
         "authorProfile": {"type": "string"},
-        "subreddit": {"type": "string"},
-        "postId": {"type": "string"},
+        "subreddit": {"type": ["string", "null"]},
+        "postId": {"type": ["string", "null"]},
         "postLabel": {"type": ["string", "null"]},
-        "publishingDate": {"type": "string"},
-        "postTitle": {"type": "string"},
+        "publishingDate": {"type": ["string", "null"]},
+        "postTitle": {"type": ["string", "null"]},
         "postLink": {"type": ["string", "null"]},
         "commentCount": {"type": "integer"},
         "upvoteCount": {"type": "integer"},
-        "attachmentType": {"type": "string"},
+        "attachmentType": {"type": ["string", "null"]},
         "attachmentLink": {"type": ["string", "null"]}
       }
     },
@@ -122,7 +122,7 @@ Each JSON Schema lists common fields. A page may omit some of them.
           "authorProfile": {"type": ["string", "null"]},
           "commentId": {"type": "string"},
           "link": {"type": ["string", "null"]},
-          "publishingDate": {"type": "string"},
+          "publishingDate": {"type": ["string", "null"]},
           "commentBody": {"type": ["string", "null"]},
           "upvotes": {"type": ["integer", "null"]}
         }
@@ -143,14 +143,14 @@ Each JSON Schema lists common fields. A page may omit some of them.
   "items": {
     "type": "object",
     "properties": {
-      "authorId": {"type": "string"},
+      "authorId": {"type": ["string", "null"]},
       "author": {"type": "string"},
       "authorProfile": {"type": "string"},
-      "commentId": {"type": "string"},
+      "commentId": {"type": ["string", "null"]},
       "commentLink": {"type": "string"},
       "commentBody": {"type": ["string", "null"]},
       "attachedCommentLinks": {"type": "array", "items": {"type": "string"}},
-      "publishingDate": {"type": "string"},
+      "publishingDate": {"type": ["string", "null"]},
       "upvotes": {"type": ["integer", "null"]},
       "replyTo": {
         "type": "object",
@@ -177,14 +177,14 @@ Each JSON Schema lists common fields. A page may omit some of them.
   "items": {
     "type": "object",
     "properties": {
-      "authorId": {"type": "string"},
+      "authorId": {"type": ["string", "null"]},
       "author": {"type": "string"},
       "authorProfile": {"type": "string"},
-      "postId": {"type": "string"},
+      "postId": {"type": ["string", "null"]},
       "postLink": {"type": "string"},
-      "postTitle": {"type": "string"},
-      "postSubreddit": {"type": "string"},
-      "publishingDate": {"type": "string"},
+      "postTitle": {"type": ["string", "null"]},
+      "postSubreddit": {"type": ["string", "null"]},
+      "publishingDate": {"type": ["string", "null"]},
       "commentCount": {"type": "integer"},
       "postScore": {"type": "integer"},
       "attachmentType": {"type": "string"},
