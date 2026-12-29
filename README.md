@@ -9,7 +9,7 @@
 
 Use `scrape_subreddit` to list posts in a community. To read a particular discussion, pass its URL to `scrape_post`.
 
-[Guide](https://scrapfly.io/blog/posts/how-to-scrape-reddit-social-data) · [Python SDK](https://github.com/scrapfly/python-scrapfly) · [Live tests](https://github.com/scrapfly/scrapfly-scrapers/blob/ci-status/status/reddit-scraper.md)
+[Extracted fields](#extracted-fields) · [Guide](https://scrapfly.io/blog/posts/how-to-scrape-reddit-social-data) · [Python SDK](https://github.com/scrapfly/python-scrapfly) · [Live tests](https://github.com/scrapfly/scrapfly-scrapers/blob/ci-status/status/reddit-scraper.md)
 
 ## Choose a function
 
@@ -34,6 +34,167 @@ poetry run python run.py scrape_subreddit '{"subreddit_id": "SUBREDDIT_ID", "max
 The command prints JSON to standard output. Add `> result.json` to save it. A single call can fetch multiple pages and use [API credits](https://scrapfly.io/pricing). Only request data you have permission to access.
 
 If the command reports a missing argument, check the required inputs above. To test the launcher without sending requests, run `python -m unittest -v test_preview`.
+
+## Extracted fields
+
+Each JSON Schema lists common fields. A page may omit some of them.
+
+### `scrape_subreddit`
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "info": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "string"},
+        "description": {"type": "string"},
+        "members": {"type": "integer"},
+        "rank": {"type": ["string", "null"]},
+        "bookmarks": {
+          "type": "object",
+          "properties": {
+            "Wiki": {"type": "string"},
+            "YouTube": {"type": "string"},
+            "Discord": {"type": "string"},
+            "Twitch": {"type": "string"}
+          }
+        },
+        "url": {"type": "string"}
+      }
+    },
+    "posts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "authorProfile": {"type": "string"},
+          "authorId": {"type": ["string", "null"]},
+          "title": {"type": "string"},
+          "link": {"type": "string"},
+          "publishingDate": {"type": "string"},
+          "postId": {"type": "string"},
+          "postLabel": {"type": ["string", "null"]},
+          "postUpvotes": {"type": "integer"},
+          "commentCount": {"type": "integer"},
+          "attachmentType": {"type": "string"},
+          "attachmentLink": {"type": ["string", "null"]}
+        }
+      }
+    }
+  }
+}
+```
+
+<details>
+<summary><code>scrape_post</code> · info, comments</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "info": {
+      "type": "object",
+      "properties": {
+        "authorId": {"type": "string"},
+        "author": {"type": "string"},
+        "authorProfile": {"type": "string"},
+        "subreddit": {"type": "string"},
+        "postId": {"type": "string"},
+        "postLabel": {"type": ["string", "null"]},
+        "publishingDate": {"type": "string"},
+        "postTitle": {"type": "string"},
+        "postLink": {"type": ["string", "null"]},
+        "commentCount": {"type": "integer"},
+        "upvoteCount": {"type": "integer"},
+        "attachmentType": {"type": "string"},
+        "attachmentLink": {"type": ["string", "null"]}
+      }
+    },
+    "comments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "authorId": {"type": ["string", "null"]},
+          "author": {"type": ["string", "null"]},
+          "authorProfile": {"type": ["string", "null"]},
+          "commentId": {"type": "string"},
+          "link": {"type": ["string", "null"]},
+          "publishingDate": {"type": "string"},
+          "commentBody": {"type": ["string", "null"]},
+          "upvotes": {"type": ["integer", "null"]}
+        }
+      }
+    }
+  }
+}
+```
+
+</details>
+
+<details>
+<summary><code>scrape_user_comments</code> · authorId, author, authorProfile, commentId</summary>
+
+```json
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "authorId": {"type": "string"},
+      "author": {"type": "string"},
+      "authorProfile": {"type": "string"},
+      "commentId": {"type": "string"},
+      "commentLink": {"type": "string"},
+      "commentBody": {"type": ["string", "null"]},
+      "attachedCommentLinks": {"type": "array", "items": {"type": "string"}},
+      "publishingDate": {"type": "string"},
+      "upvotes": {"type": ["integer", "null"]},
+      "replyTo": {
+        "type": "object",
+        "properties": {
+          "postTitle": {"type": ["string", "null"]},
+          "postLink": {"type": ["string", "null"]},
+          "postAuthor": {"type": ["string", "null"]},
+          "postSubreddit": {"type": ["string", "null"]}
+        }
+      }
+    }
+  }
+}
+```
+
+</details>
+
+<details>
+<summary><code>scrape_user_posts</code> · authorId, author, authorProfile, postId</summary>
+
+```json
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "authorId": {"type": "string"},
+      "author": {"type": "string"},
+      "authorProfile": {"type": "string"},
+      "postId": {"type": "string"},
+      "postLink": {"type": "string"},
+      "postTitle": {"type": "string"},
+      "postSubreddit": {"type": "string"},
+      "publishingDate": {"type": "string"},
+      "commentCount": {"type": "integer"},
+      "postScore": {"type": "integer"},
+      "attachmentType": {"type": "string"},
+      "attachmentLink": {"type": ["string", "null"]}
+    }
+  }
+}
+```
+
+</details>
 
 ## Source
 
